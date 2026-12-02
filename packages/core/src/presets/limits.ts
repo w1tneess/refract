@@ -45,3 +45,18 @@ export function checkMemory(estimate: number, platform: Platform): void {
     );
   }
 }
+
+/** What the browser tells us about the device; each field is optional because support varies. */
+export type DeviceHints = { cores?: number; memoryGB?: number; coarsePointer?: boolean };
+
+/**
+ * Heavy jobs to run at once on the web: 1 on constrained or touch-first devices, 2 otherwise.
+ * Unknown hints count as unconstrained, so desktop browsers without `deviceMemory` still get 2.
+ */
+export function webConcurrency(d: DeviceHints): 1 | 2 {
+  const constrained =
+    d.coarsePointer === true ||
+    (d.memoryGB !== undefined && d.memoryGB <= 4) ||
+    (d.cores !== undefined && d.cores <= 2);
+  return constrained ? 1 : 2;
+}
