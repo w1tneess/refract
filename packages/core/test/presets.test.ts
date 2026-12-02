@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  checkLimits, checkMemory, cmToPx, CONVERTED, limitsFor, outputName, parseOrder, parseRanges,
-  resolveOptions, searchTargetSize, type OptionSpec, type RefractError,
+  checkLimits, checkMemory, cmToPx, CONVERTED, limitsFor, maxSelection, outputName, parseOrder, parseRanges,
+  resolveOptions, searchTargetSize, webConcurrency, type OptionSpec, type RefractError,
 } from '../src/index.ts';
 
 const code = (fn: () => void) => {
@@ -43,6 +43,24 @@ describe('limits', () => {
   it('memory: a 12 MP photo fits the web budget; 120 MP does not', () => {
     expect(code(() => checkMemory(4032 * 3024 * 4 * 3, 'web'))).toBe('ok');
     expect(code(() => checkMemory(12_000 * 10_000 * 4 * 3, 'web'))).toBe('TooLarge');
+  });
+  it('caps a drop by the selected tool, not by image.convert for every tool', () => {
+    expect(maxSelection('convert-image', 'web')).toBe(limitsFor('image.convert', 'web').maxFiles);
+    expect(maxSelection('merge-pdf', 'web')).toBe(pdf.maxFiles);
+    expect(maxSelection('trim-audio', 'web')).toBe(limitsFor('audio', 'web').maxFiles);
+    expect(maxSelection('merge-pdf', 'web')).not.toBe(maxSelection('convert-image', 'web'));
+  });
+});
+
+describe('webConcurrency', () => {
+  it('runs 2 heavy jobs on a capable or unknown device', () => {
+    expect(webConcurrency({ cores: 8, memoryGB: 8, coarsePointer: false })).toBe(2);
+    expect(webConcurrency({})).toBe(2);
+  });
+  it('runs 1 on touch-first, low-memory or low-core devices', () => {
+    expect(webConcurrency({ cores: 8, memoryGB: 8, coarsePointer: true })).toBe(1);
+    expect(webConcurrency({ cores: 8, memoryGB: 4 })).toBe(1);
+    expect(webConcurrency({ cores: 2 })).toBe(1);
   });
 });
 

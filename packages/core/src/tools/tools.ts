@@ -2,6 +2,7 @@ import { ext, FORMATS, type Format, type Kind } from '../detect/detect.ts';
 import type { ImageProbe } from '../detect/image.ts';
 import type { Engine } from '../engine.ts';
 import { RefractError } from '../errors.ts';
+import { limitsFor, type Platform } from '../presets/limits.ts';
 import {
   manifestOptionsForPlatform,
   TOOL_MANIFEST,
@@ -284,4 +285,9 @@ function resolveResizeDimensions(src: { width: number; height: number }, o: Opti
 export function stemOf(name: string): string {
   const dot = name.lastIndexOf('.');
   return dot > 0 ? name.slice(0, dot) : name;
+}
+
+/** Most files one drop can add for this tool: the manifest's file cap for the tool's limits profile. */
+export function maxSelection(tool: ToolId, platform: Platform): number {
+  return limitsFor(TOOLS[tool].limits, platform).maxFiles;
 }

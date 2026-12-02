@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createJob, createLimiter, FORMATS, isTerminal, limitsFor, runJob, TOOLS, type Clock, type Job, type Options, type ToolId } from '@refract/core';
+import { createJob, createLimiter, FORMATS, isTerminal, maxSelection, runJob, TOOLS, webConcurrency, type Clock, type Job, type Options, type ToolId } from '@refract/core';
 import { ENGINE_VERSION, wasmEngine } from '@refract/engine-wasm';
 import { downloadZip } from 'client-zip';
 
@@ -12,8 +12,15 @@ const clock: Clock = {
     return () => clearInterval(id);
   },
 };
-const MAX_SELECTION = limitsFor('image.convert', 'web').maxFiles; // 200 files per drop, as the brief says
-const acquire = createLimiter(2); // web concurrency from the brief
+// `deviceMemory` is Chromium-only and missing from the DOM typings.
+const nav = navigator as Navigator & { deviceMemory?: number };
+const acquire = createLimiter(
+  webConcurrency({
+    cores: nav.hardwareConcurrency || undefined,
+    memoryGB: nav.deviceMemory,
+    coarsePointer: window.matchMedia?.('(pointer: coarse)').matches,
+  }),
+);
 
 const blobOf = (bytes: Uint8Array, mime: string) => new Blob([bytes as BlobPart], { type: mime });
 const revokeUrl = (url?: string) => {
@@ -124,10 +131,11 @@ export function useJobs() {
   const addFiles = useCallback(
     (tool: ToolId, options: Options, picked: File[]) => {
       if (!picked.length) return;
-      const chosen = picked.slice(0, MAX_SELECTION);
+      const max = maxSelection(tool, 'web');
+      const chosen = picked.slice(0, max);
       setToast(
         picked.length > chosen.length
-          ? `Added the first ${chosen.length} of ${picked.length} files. You can add up to ${MAX_SELECTION} at a time.`
+          ? `Added the first ${chosen.length} of ${picked.length} files. You can add up to ${max} at a time.`
           : '',
       );
       // Tools that combine files (merge, images to PDF) make one job per drop; others one job per file.

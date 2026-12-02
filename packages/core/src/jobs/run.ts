@@ -86,7 +86,7 @@ export function createJob(id: string, toolId: ToolId, options: Options, inputs: 
   };
 }
 
-/** A limiter for the job queue (web: 2 at a time). */
+/** A limiter for the job queue; the web app sizes it with `webConcurrency`. */
 export function createLimiter(n: number): () => Promise<() => void> {
   let active = 0;
   const waiting: (() => void)[] = [];
