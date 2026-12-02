@@ -191,11 +191,25 @@ export component MainWindow inherits Window {
 
         // Navigation drawer for narrow windows
         if root.narrow && root.drawer_open : FocusScope {
-            init => { self.focus(); }
+            // Only handles keys for the drawer; never a Tab stop itself.
+            focus-on-tab-navigation: false;
+            init => { drawer.focus_first(); }
             capture-key-pressed(event) => {
                 if (event.text == Key.Escape) {
                     root.drawer_open = false;
                     return accept;
+                }
+                // Wrap Tab at the drawer's ends so focus never reaches the page behind it.
+                if (event.text == Key.Tab || event.text == Key.Backtab) {
+                    if (event.text == Key.Backtab || event.modifiers.shift) {
+                        if (drawer.first_focused) {
+                            drawer.focus_last();
+                            return accept;
+                        }
+                    } else if (drawer.last_focused) {
+                        drawer.focus_first();
+                        return accept;
+                    }
                 }
                 return reject;
             }
@@ -214,6 +228,8 @@ export component MainWindow inherits Window {
                 x: 0px;
                 y: 0px;
                 height: parent.height;
+                show_close: true;
+                close => { root.drawer_open = false; }
                 ffmpeg_available: root.ffmpeg_available;
                 is_dark_mode: root.is_dark_mode;
                 pdf_renderer_available: root.pdf_renderer_available;

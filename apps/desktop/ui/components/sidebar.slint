@@ -54,7 +54,10 @@ component SidebarItem inherits Rectangle {
 
 component ThemeButton inherits Rectangle {
     in property<bool> is-dark;
+    out property<bool> focused: focus-scope.has-focus;
     callback clicked();
+
+    forward-focus: focus-scope;
 
     height: 34px;
     border-radius: 7px;
@@ -163,7 +166,62 @@ export component MenuButton inherits Rectangle {
     }
 }
 
+// Closes the navigation drawer. Present but disabled in the docked sidebar.
+component CloseButton inherits Rectangle {
+    in property<bool> enabled;
+    out property<bool> focused: focus-scope.has-focus;
+    callback clicked();
+
+    width: 28px;
+    height: 28px;
+    visible: root.enabled;
+    border-radius: 7px;
+    border-width: focus-scope.has-focus ? 2px : 0px;
+    border-color: Palette.accent;
+    background: touch.has-hover ? Palette.surface-hover : transparent;
+
+    forward-focus: focus-scope;
+    accessible-role: button;
+    accessible-label: "Close tools";
+
+    focus-scope := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    Path {
+        x: (root.width - 10px) / 2;
+        y: (root.height - 10px) / 2;
+        width: 10px;
+        height: 10px;
+        commands: "M 0 0 L 10 10 M 10 0 L 0 10";
+        stroke: Palette.foreground;
+        stroke-width: 1.5px;
+    }
+}
+
 export component Sidebar inherits Rectangle {
+    // Drawer mode: show a close button and expose the first and last focus stops,
+    // so the drawer can keep Tab inside itself.
+    in property<bool> show_close: false;
+    callback close();
+    out property<bool> first_focused: close-button.focused;
+    out property<bool> last_focused: theme-button.focused;
+    public function focus_first() { close-button.focus(); }
+    public function focus_last() { theme-button.focus(); }
+
     in property<bool> ffmpeg_available;
     in property<bool> is_dark_mode;
     in property<bool> pdf_renderer_available;
@@ -192,7 +250,6 @@ export component Sidebar inherits Rectangle {
         // Brand header
         HorizontalLayout {
             spacing: 10px;
-            alignment: start;
 
             Rectangle {
                 width: 30px;
@@ -213,6 +270,7 @@ export component Sidebar inherits Rectangle {
             }
 
             VerticalLayout {
+                horizontal-stretch: 1;
                 alignment: center;
                 spacing: 1px;
 
@@ -226,6 +284,14 @@ export component Sidebar inherits Rectangle {
                     text: "Local file tools";
                     font-size: 11px;
                     color: Palette.text-faint;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                close-button := CloseButton {
+                    enabled: root.show_close;
+                    clicked => { root.close(); }
                 }
             }
         }
@@ -305,7 +371,7 @@ export component Sidebar inherits Rectangle {
         }
 
         // Theme switcher
-        ThemeButton {
+        theme-button := ThemeButton {
             is-dark: root.is_dark_mode;
             clicked => { root.toggle_theme(); }
         }
