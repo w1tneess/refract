@@ -17,6 +17,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm manifest:check
+      - run: node --test scripts/generate-manifest.test.mjs
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter @refract/web exec playwright install --with-deps chromium firefox
@@ -35,20 +36,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
       - if: matrix.os == 'ubuntu-24.04'
         run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev ffmpeg
-      - run: cargo check --workspace
+      # Formatting is platform-independent; lint on every OS because of cfg(windows)/cfg(unix) code.
+      - if: matrix.os == 'ubuntu-24.04'
+        run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
 
       - if: matrix.os == 'ubuntu-24.04'
         run: cargo test -p refract-engine --test audio_ffmpeg_integration -- --ignored
-      - if: matrix.os == 'ubuntu-24.04'
-        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
-      - if: matrix.os == 'ubuntu-24.04'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 26.13.0
-      - if: matrix.os == 'ubuntu-24.04'
-        run: |
-          pnpm install --frozen-lockfile
-          node --test scripts/generate-manifest.test.mjs
