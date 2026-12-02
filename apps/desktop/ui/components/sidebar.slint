@@ -117,6 +117,52 @@ component ThemeButton inherits Rectangle {
     }
 }
 
+// Opens the navigation drawer when the window is too narrow for the sidebar.
+export component MenuButton inherits Rectangle {
+    in property<bool> drawer-open;
+    callback clicked();
+
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    border-width: focus-scope.has-focus ? 2px : 1px;
+    border-color: focus-scope.has-focus ? Palette.accent : Palette.control-border;
+    background: touch.has-hover ? Palette.surface-hover : Palette.surface-raised;
+
+    accessible-role: button;
+    accessible-label: "Show tools";
+
+    // Return focus here when the drawer closes, so keyboard users are not left on nothing.
+    changed drawer-open => {
+        if (!root.drawer-open) { focus-scope.focus(); }
+    }
+
+    focus-scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    // Three-line menu icon.
+    for i in 3 : Rectangle {
+        x: (root.width - 14px) / 2;
+        y: (root.height - 10px) / 2 + i * 4px;
+        width: 14px;
+        height: 2px;
+        border-radius: 1px;
+        background: Palette.foreground;
+    }
+}
+
 export component Sidebar inherits Rectangle {
     in property<bool> ffmpeg_available;
     in property<bool> is_dark_mode;
