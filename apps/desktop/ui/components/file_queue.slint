@@ -1,0 +1,122 @@
+import { Button, ScrollView } from "std-widgets.slint";
+import { Palette } from "../theme/palette.slint";
+import { JobEntry } from "../types.slint";
+import { JobRow } from "job_row.slint";
+
+export component FileQueue inherits Rectangle {
+    callback cancel_all();
+    callback cancel_job(int);
+    callback clear_jobs();
+    in property<bool> current_tool_batch;
+    in property<bool> is_running;
+    in property<[JobEntry]> jobs;
+    in property<string> jobs_count_str;
+    callback move_job_down(int);
+    callback move_job_up(int);
+    callback open_output_folder(string);
+    callback remove_job(int);
+    callback retry_job(int);
+    callback show_password_dialog_cb(int, string);
+    callback start_processing();
+
+    vertical-stretch: 1;
+    background: Palette.surface;
+    border-radius: 13px;
+    border-width: 1px;
+    border-color: Palette.hairline;
+
+    VerticalLayout {
+        spacing: 0px;
+
+        // Queue Header
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            alignment: space-between;
+
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+
+                Text {
+                    text: "Queue";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.foreground;
+                    vertical-alignment: center;
+                }
+
+                Rectangle {
+                    min-width: 24px;
+                    height: 20px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 6px;
+                    background: Palette.surface-raised;
+
+                    Text {
+                        text: root.jobs_count_str;
+                        font-size: 11px;
+                        font-weight: 500;
+                        color: Palette.text-soft;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        width: 100%;
+                        height: 100%;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: end;
+
+                Button {
+                    text: root.is_running ? "Processing…" : "Process all";
+                    primary: true;
+                    enabled: !root.is_running;
+                    clicked => { root.start_processing(); }
+                }
+
+                if root.is_running : Button {
+                    text: "Cancel all";
+                    clicked => { root.cancel_all(); }
+                }
+
+                Button {
+                    text: "Clear queue";
+                    enabled: !root.is_running;
+                    clicked => { root.clear_jobs(); }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: Palette.hairline;
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                padding: 10px;
+                spacing: 8px;
+
+                for job in root.jobs : JobRow {
+                    job: job;
+                    cancel_job(a0) => { root.cancel_job(a0); }
+                    current_tool_batch: root.current_tool_batch;
+                    is_running: root.is_running;
+                    move_job_down(a0) => { root.move_job_down(a0); }
+                    move_job_up(a0) => { root.move_job_up(a0); }
+                    open_output_folder(a0) => { root.open_output_folder(a0); }
+                    remove_job(a0) => { root.remove_job(a0); }
+                    retry_job(a0) => { root.retry_job(a0); }
+                    show_password_dialog_cb(a0, a1) => { root.show_password_dialog_cb(a0, a1); }
+                }
+            }
+        }
+    }
+}

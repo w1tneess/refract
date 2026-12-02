@@ -1,0 +1,70 @@
+import { Button } from "std-widgets.slint";
+import { Palette } from "../theme/palette.slint";
+import { JobEntry } from "../types.slint";
+
+export component FilePicker inherits Rectangle {
+    in property<string> current_tool_extensions_joined;
+    in property<[JobEntry]> jobs;
+    callback pick_files();
+
+    min-height: root.jobs.length == 0 ? 116px : 60px;
+    background: Palette.surface;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Palette.control-border;
+
+    VerticalLayout {
+        padding: 16px;
+        alignment: center;
+        spacing: 8px;
+
+        if root.jobs.length == 0 : VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+
+            Text {
+                text: "Add files to convert locally";
+                font-size: 15px;
+                font-weight: 600;
+                color: Palette.foreground;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: "Accepts " + root.current_tool_extensions_joined;
+                font-size: 12px;
+                color: Palette.text-faint;
+                horizontal-alignment: center;
+            }
+            HorizontalLayout {
+                alignment: center;
+                padding-top: 4px;
+                Button {
+                    text: "Choose files…";
+                    primary: true;
+                    clicked => { root.pick_files(); }
+                }
+            }
+        }
+
+        if root.jobs.length > 0 : HorizontalLayout {
+            alignment: space-between;
+            spacing: 12px;
+
+            Text {
+                text: root.jobs.length == 1 ? "1 file in queue" : root.jobs.length + " files in queue";
+                font-size: 13px;
+                font-weight: 500;
+                color: Palette.foreground;
+                vertical-alignment: center;
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                Button {
+                    text: "Add more…";
+                    clicked => { root.pick_files(); }
+                }
+            }
+        }
+    }
+}

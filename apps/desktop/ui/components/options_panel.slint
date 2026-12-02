@@ -1,0 +1,173 @@
+import { Button, ComboBox, LineEdit, Slider, SpinBox, CheckBox } from "std-widgets.slint";
+import { Palette } from "../theme/palette.slint";
+
+export component OptionsPanel inherits Rectangle {
+    in-out property<string> opt_combo_1;
+    in property<[string]> opt_combo_1_model;
+    in-out property<string> opt_combo_2;
+    in-out property<int> opt_int_1;
+    in-out property<int> opt_int_2;
+    in-out property<string> opt_string_1;
+    in-out property<string> opt_string_2;
+    in property<string> output_folder;
+    in-out property<bool> output_next_to_source;
+    callback pick_output_folder();
+    in property<string> selected_tool_id;
+
+    background: Palette.surface;
+    border-radius: 13px;
+    border-width: 1px;
+    border-color: Palette.hairline;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+
+        // Tool-specific options row
+        HorizontalLayout {
+            spacing: 16px;
+            alignment: start;
+
+            if root.selected_tool_id == "convert-image" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Output format"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                ComboBox {
+                    model: root.opt_combo_1_model;
+                    current-value <=> root.opt_combo_1;
+                    width: 110px;
+                }
+                if root.opt_combo_1 == "jpg" : HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: "Quality (%)"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                    SpinBox { value <=> root.opt_int_1; minimum: 10; maximum: 100; width: 92px; }
+                }
+            }
+
+            if root.selected_tool_id == "compress-image" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Target size (KB)"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                SpinBox { value <=> root.opt_int_1; minimum: 10; maximum: 10000; width: 110px; }
+            }
+
+            if root.selected_tool_id == "resize-image" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Width (px)"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                SpinBox { value <=> root.opt_int_1; minimum: 0; maximum: 10000; width: 96px; }
+                Text { text: "Height (px)"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                SpinBox { value <=> root.opt_int_2; minimum: 0; maximum: 10000; width: 96px; }
+                Text { text: "0 = auto aspect ratio"; color: Palette.text-faint; font-size: 12px; vertical-alignment: center; }
+            }
+
+            if root.selected_tool_id == "images-to-pdf" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "DPI"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                SpinBox { value <=> root.opt_int_2; minimum: 72; maximum: 600; width: 92px; }
+                Text { text: "Quality"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                Slider {
+                    value: root.opt_int_1;
+                    minimum: 10;
+                    maximum: 100;
+                    width: 140px;
+                    changed(val) => { root.opt_int_1 = Math.round(val); }
+                }
+                Text { text: root.opt_int_1 + "%"; color: Palette.text-soft; font-size: 12px; vertical-alignment: center; min-width: 36px; }
+            }
+
+            if root.selected_tool_id == "pdf-to-images" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Format"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                ComboBox { model: root.opt_combo_1_model; current-value <=> root.opt_combo_1; width: 100px; }
+                Text { text: "DPI"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                SpinBox { value <=> root.opt_int_1; minimum: 72; maximum: 600; width: 92px; }
+            }
+
+            if root.selected_tool_id == "merge-pdf" : Text {
+                text: "PDFs combine in queue order. Use the up/down arrows to arrange files before processing.";
+                color: Palette.text-soft;
+                font-size: 13px;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+
+            if root.selected_tool_id == "compress-pdf" : Text {
+                text: "Lossless stream and object compression. Encrypted PDFs will prompt for their password.";
+                color: Palette.text-soft;
+                font-size: 13px;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+
+            if root.selected_tool_id == "split-pdf" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Page ranges"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                LineEdit { text <=> root.opt_string_1; placeholder-text: "e.g. 1-2, 3, 5-end"; width: 220px; }
+            }
+
+            if root.selected_tool_id == "reorder-pdf" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Page order"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                LineEdit { text <=> root.opt_string_1; placeholder-text: "e.g. 3, 1, 2"; width: 220px; }
+            }
+
+            if root.selected_tool_id == "convert-audio" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Format"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                ComboBox { model: root.opt_combo_1_model; current-value <=> root.opt_combo_1; width: 100px; }
+                Text { text: "Bitrate"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                ComboBox { model: ["64", "96", "128", "192", "256", "320"]; current-value <=> root.opt_combo_2; width: 88px; }
+                Text { text: "kbps"; color: Palette.text-faint; font-size: 12px; vertical-alignment: center; }
+            }
+
+            if root.selected_tool_id == "trim-audio" : HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Start (sec or mm:ss)"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                LineEdit { text <=> root.opt_string_1; width: 100px; placeholder-text: "0"; }
+                Text { text: "End"; color: Palette.text-soft; font-size: 13px; vertical-alignment: center; }
+                LineEdit { text <=> root.opt_string_2; width: 100px; placeholder-text: "30"; }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: Palette.hairline;
+        }
+
+        // Output destination row
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+
+            CheckBox {
+                text: "Save next to source file";
+                checked <=> root.output_next_to_source;
+            }
+
+            if !root.output_next_to_source : HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                horizontal-stretch: 1;
+
+                Text {
+                    text: root.output_folder != "" ? root.output_folder : "No output folder chosen";
+                    color: root.output_folder != "" ? Palette.foreground : Palette.text-faint;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                Button {
+                    text: "Choose folder…";
+                    clicked => { root.pick_output_folder(); }
+                }
+            }
+        }
+    }
+}

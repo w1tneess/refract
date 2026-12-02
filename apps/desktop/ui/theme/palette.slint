@@ -1,0 +1,25 @@
+export global Palette {
+    // Refract Design System — WCAG 2.2 AA Light & Dark Graphite + Apple Blue (matches DESIGN.md)
+    in-out property<bool> dark: true;
+
+    out property<color> background: root.dark ? #000000 : #f5f5f7;
+    out property<color> surface: root.dark ? #1c1c1e : #ffffff;
+    out property<color> surface-raised: root.dark ? #2c2c2e : #f0f0f5;
+    out property<color> surface-hover: root.dark ? #3a3a3c : #e5e5ea;
+    out property<color> hairline: root.dark ? #38383a : #d2d2d7;
+    out property<color> control-border: root.dark ? #76767b : #86868b;
+
+    out property<color> foreground: root.dark ? #f5f5f7 : #1d1d1f;
+    out property<color> text-soft: root.dark ? #a1a1a6 : #58585d;
+    out property<color> text-faint: root.dark ? #98989d : #66666b;
+
+    out property<color> accent: root.dark ? #0a84ff : #0066cc;
+    out property<color> accent-hover: root.dark ? #379cff : #0055b3;
+    out property<color> accent-text: root.dark ? #000000 : #ffffff;
+    out property<color> accent-ink: root.dark ? #70b8ff : #0055b3;
+    out property<color> accent-soft: root.dark ? #192f47 : #e6f0fa;
+
+    out property<color> success: root.dark ? #32d74b : #167231;
+    out property<color> warning: root.dark ? #ffd60a : #8a5300;
+    out property<color> error: root.dark ? #ff6961 : #c92a2a;
+}
