@@ -10,7 +10,8 @@ component SidebarItem inherits Rectangle {
     height: 34px;
     border-radius: 7px;
     border-width: focus-scope.has-focus ? 2px : 0px;
-    border-color: Palette.accent;
+    // The active item's background is the accent, so its focus ring uses the text colour drawn on it.
+    border-color: root.active ? Palette.accent-text : Palette.accent;
     background: root.active
         ? (touch.has-hover ? Palette.accent-hover : Palette.accent)
         : (touch.has-hover ? Palette.surface-raised : transparent);
