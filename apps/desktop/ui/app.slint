@@ -1,6 +1,6 @@
 import { JobEntry, ToolSpec, ToolGroup } from "types.slint";
 import { Palette } from "theme/palette.slint";
-import { Sidebar } from "components/sidebar.slint";
+import { MenuButton, Sidebar } from "components/sidebar.slint";
 import { ToolHeader } from "components/tool_header.slint";
 import { OptionsPanel } from "components/options_panel.slint";
 import { FilePicker } from "components/file_picker.slint";
@@ -73,12 +73,24 @@ export component MainWindow inherits Window {
     in-out property<string> password_prompt: "";
     in-out property<string> password_input: "";
 
+    // Below this width the sidebar would squeeze the workspace, so it moves into a drawer.
+    property<bool> narrow: root.width < 960px;
+    property<bool> drawer_open: false;
+
+    changed narrow => { root.drawer_open = false; }
+
     Rectangle {
         width: 100%;
         height: 100%;
         background: Palette.background;
 
+        // Positioned explicitly so the window's size does not come from this layout,
+        // which depends on the window width through `narrow`.
         VerticalLayout {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
             spacing: 0px;
 
             HorizontalLayout {
@@ -86,7 +98,7 @@ export component MainWindow inherits Window {
                 spacing: 0px;
 
                 // Left Sidebar
-                Sidebar {
+                if !root.narrow : Sidebar {
                     ffmpeg_available: root.ffmpeg_available;
                     is_dark_mode: root.is_dark_mode;
                     pdf_renderer_available: root.pdf_renderer_available;
@@ -102,11 +114,24 @@ export component MainWindow inherits Window {
                     padding: 20px;
                     spacing: 14px;
 
-                    // Tool Header
-                    ToolHeader {
-                        current_tool_description: root.current_tool_description;
-                        current_tool_domain: root.current_tool_domain;
-                        current_tool_title: root.current_tool_title;
+                    // Tool Header, with the drawer button when the sidebar is hidden
+                    HorizontalLayout {
+                        spacing: 12px;
+
+                        if root.narrow : VerticalLayout {
+                            alignment: start;
+                            MenuButton {
+                                drawer-open: root.drawer_open;
+                                clicked => { root.drawer_open = true; }
+                            }
+                        }
+
+                        ToolHeader {
+                            horizontal-stretch: 1;
+                            current_tool_description: root.current_tool_description;
+                            current_tool_domain: root.current_tool_domain;
+                            current_tool_title: root.current_tool_title;
+                        }
                     }
 
                     // Options & Output Card
@@ -161,6 +186,60 @@ export component MainWindow inherits Window {
                 is_running: root.is_running;
                 overall_progress: root.overall_progress;
                 status_text: root.status_text;
+            }
+        }
+
+        // Navigation drawer for narrow windows
+        if root.narrow && root.drawer_open : FocusScope {
+            // Only handles keys for the drawer; never a Tab stop itself.
+            focus-on-tab-navigation: false;
+            init => { drawer.focus_first(); }
+            capture-key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.drawer_open = false;
+                    return accept;
+                }
+                // Wrap Tab at the drawer's ends so focus never reaches the page behind it.
+                if (event.text == Key.Tab || event.text == Key.Backtab) {
+                    if (event.text == Key.Backtab || event.modifiers.shift) {
+                        if (drawer.first_focused) {
+                            drawer.focus_last();
+                            return accept;
+                        }
+                    } else if (drawer.last_focused) {
+                        drawer.focus_first();
+                        return accept;
+                    }
+                }
+                return reject;
+            }
+
+            // Scrim beside the drawer; clicking it closes the drawer.
+            Rectangle {
+                x: drawer.width;
+                width: parent.width - drawer.width;
+                background: #00000066;
+                TouchArea {
+                    clicked => { root.drawer_open = false; }
+                }
+            }
+
+            drawer := Sidebar {
+                x: 0px;
+                y: 0px;
+                height: parent.height;
+                show_close: true;
+                close => { root.drawer_open = false; }
+                ffmpeg_available: root.ffmpeg_available;
+                is_dark_mode: root.is_dark_mode;
+                pdf_renderer_available: root.pdf_renderer_available;
+                selected_tool_id: root.selected_tool_id;
+                toggle_theme => { root.toggle_theme(); }
+                tool_changed(a0) => {
+                    root.tool_changed(a0);
+                    root.drawer_open = false;
+                }
+                tool_groups: root.tool_groups;
             }
         }
 
