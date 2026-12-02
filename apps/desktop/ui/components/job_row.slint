@@ -1,0 +1,150 @@
+import { Button, ProgressIndicator } from "std-widgets.slint";
+import { Palette } from "../theme/palette.slint";
+import { JobEntry } from "../types.slint";
+
+export component JobRow inherits Rectangle {
+    in property<JobEntry> job;
+    callback cancel_job(int);
+    in property<bool> current_tool_batch;
+    in property<bool> is_running;
+    callback move_job_down(int);
+    callback move_job_up(int);
+    callback open_output_folder(string);
+    callback remove_job(int);
+    callback retry_job(int);
+    callback show_password_dialog_cb(int, string);
+
+    border-radius: 7px;
+    background: Palette.surface-raised;
+    border-width: 1px;
+    border-color: Palette.hairline;
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: space-between;
+
+            // File identity
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+
+                Text {
+                    text: root.job.name;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.foreground;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.job.size_text + " · " + root.job.tool_label;
+                    font-size: 12px;
+                    color: Palette.text-soft;
+                    overflow: elide;
+                }
+            }
+
+            // Status pill + actions
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: end;
+
+                if root.job.progress >= 0.0 && root.job.progress < 1.0 : ProgressIndicator {
+                    progress: root.job.progress;
+                    width: 96px;
+                    height: 6px;
+                    y: (parent.height - self.height) / 2;
+                }
+
+                // Status badge (dot + text, never color alone)
+                Rectangle {
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: Palette.hairline;
+                    background: Palette.surface;
+
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        padding-top: 4px;
+                        padding-bottom: 4px;
+                        spacing: 6px;
+
+                        Rectangle {
+                            width: 6px;
+                            height: 6px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 3px;
+                            background: root.job.tone == "success" ? Palette.success
+                                : (root.job.tone == "error" ? Palette.error
+                                : (root.job.tone == "warning" ? Palette.warning
+                                : (root.job.tone == "active" ? Palette.accent : Palette.text-faint)));
+                        }
+
+                        Text {
+                            text: root.job.status;
+                            font-size: 12px;
+                            font-weight: 500;
+                            color: root.job.tone == "success" ? Palette.success
+                                : (root.job.tone == "error" ? Palette.error
+                                : (root.job.tone == "warning" ? Palette.warning
+                                : (root.job.tone == "active" ? Palette.accent-ink : Palette.text-soft)));
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                if root.current_tool_batch && root.job.can_remove && !root.is_running : Button {
+                    text: "↑";
+                    width: 28px;
+                    clicked => { root.move_job_up(root.job.id); }
+                }
+
+                if root.current_tool_batch && root.job.can_remove && !root.is_running : Button {
+                    text: "↓";
+                    width: 28px;
+                    clicked => { root.move_job_down(root.job.id); }
+                }
+
+                if root.job.can_open : Button {
+                    text: "Show in folder";
+                    clicked => { root.open_output_folder(root.job.output_path); }
+                }
+
+                if root.job.can_retry : Button {
+                    text: "Retry";
+                    clicked => { root.retry_job(root.job.id); }
+                }
+
+                if root.job.can_unlock : Button {
+                    text: "Unlock…";
+                    primary: true;
+                    clicked => { root.show_password_dialog_cb(root.job.id, root.job.error); }
+                }
+
+                if root.job.can_cancel : Button {
+                    text: "Cancel";
+                    clicked => { root.cancel_job(root.job.id); }
+                }
+
+                if root.job.can_remove : Button {
+                    text: "×";
+                    width: 28px;
+                    clicked => { root.remove_job(root.job.id); }
+                }
+            }
+        }
+
+        if root.job.error != "" : Text {
+            text: root.job.error;
+            font-size: 12px;
+            color: root.job.tone == "warning" ? Palette.warning
+                : (root.job.tone == "muted" ? Palette.text-soft : Palette.error);
+            wrap: word-wrap;
+        }
+    }
+}

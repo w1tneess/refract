@@ -1,0 +1,40 @@
+// Data passed from Rust to the UI. Re-exported by app.slint so Rust sees them as
+// `slint_generatedMainWindow::{JobEntry, ToolSpec, ToolGroup}`.
+
+export struct JobEntry {
+    id: int,
+    name: string,
+    size_text: string,
+    tool_label: string,
+    status: string,
+    error: string,
+    output_path: string,
+    progress: float,
+    // Computed in Rust from the job's state so the UI never compares status text.
+    tone: string,
+    can_retry: bool,
+    can_cancel: bool,
+    can_unlock: bool,
+    can_remove: bool,
+    can_open: bool,
+}
+
+export struct ToolSpec {
+    id: string,
+    title: string,
+    tagline: string,
+    description: string,
+    domain: string,
+    input_formats: [string],
+    output_capability: string,
+    engine: int,
+    batch: bool,
+    min_files: int,
+    max_files: int,
+    extensions: [string],
+}
+
+export struct ToolGroup {
+    domain_label: string,
+    tools: [ToolSpec],
+}
