@@ -24,9 +24,14 @@ export function Sidebar({ currentTool, isHome, jobCount, onSelectTool, onSelectH
           }}
         >
           <span className="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="12 3 21 19 3 19" />
-              <line x1="12" y1="3" x2="12" y2="19" strokeDasharray="2 3" strokeWidth="1.3" />
+            {/* A lowercase r whose stem shifts below the surface, as a pencil in water appears to. */}
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="currentColor" stroke="currentColor" strokeWidth="6">
+              <rect y="33" width="64" height="31" stroke="none" opacity="0.16" />
+              <path d="M23 33V19" fill="none" />
+              <circle cx="23" cy="19" r="3" stroke="none" />
+              <path d="M23 30C23 23 29 19 41 19" fill="none" strokeLinecap="round" />
+              <path d="M26 33V47" fill="none" />
+              <circle cx="26" cy="47" r="3" stroke="none" />
             </svg>
           </span>
           <span className="brand-text">
