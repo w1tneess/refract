@@ -1,4 +1,5 @@
 import { JobEntry, ToolSpec, ToolGroup } from "types.slint";
+import { Palette as StdPalette } from "std-widgets.slint";
 import { Palette } from "theme/palette.slint";
 import { MenuButton, Sidebar } from "components/sidebar.slint";
 import { ToolHeader } from "components/tool_header.slint";
@@ -78,6 +79,16 @@ export component MainWindow inherits Window {
     property<bool> drawer_open: false;
 
     changed narrow => { root.drawer_open = false; }
+
+    // Built-in widgets follow the OS colour scheme by default, so their text vanished
+    // when the app was light and the OS dark (or the reverse). Keep them on the app's theme.
+    // `changed` does not fire on the two-way `is_dark_mode` alias, so watch a plain copy.
+    property<bool> widgets_dark: Palette.dark;
+    function sync_widget_scheme() {
+        StdPalette.color-scheme = root.widgets_dark ? ColorScheme.dark : ColorScheme.light;
+    }
+    init => { root.sync_widget_scheme(); }
+    changed widgets_dark => { root.sync_widget_scheme(); }
 
     Rectangle {
         width: 100%;
