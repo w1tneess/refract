@@ -1,15 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Refract mark: a lowercase r standing in a denser medium. Below the surface its stem
+       shifts sideways, as a pencil in water appears to. -->
   <style>
-    .bg { fill: #1d1d1f; }
-    .fg { stroke: #f5f5f7; }
-    .ray { stroke: #0a84ff; }
+    .tile { fill: #0066cc; }
+    .ink { fill: #ffffff; stroke: #ffffff; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #f5f5f7; }
-      .fg { stroke: #1d1d1f; }
-      .ray { stroke: #0071e3; }
+      .tile { fill: #0a84ff; }
+      .ink { fill: #000000; stroke: #000000; }
     }
   </style>
-  <rect class="bg" width="64" height="64" rx="15" />
-  <polygon class="fg" points="32 13 51 47 13 47" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" />
-  <line class="ray" x1="32" y1="15" x2="32" y2="46" stroke-width="2.6" stroke-dasharray="4 4.5" stroke-linecap="round" />
+  <rect class="tile" width="64" height="64" rx="15" />
+  <g class="ink" stroke-width="6">
+    <path d="M0 33H64V49A15 15 0 0 1 49 64H15A15 15 0 0 1 0 49Z" stroke="none" opacity=".16" />
+    <path d="M23 33V19" fill="none" />
+    <circle cx="23" cy="19" r="3" stroke="none" />
+    <path d="M23 30C23 23 29 19 41 19" fill="none" stroke-linecap="round" />
+    <path d="M26 33V47" fill="none" />
+    <circle cx="26" cy="47" r="3" stroke="none" />
+  </g>
 </svg>

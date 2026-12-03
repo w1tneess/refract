@@ -251,22 +251,12 @@ export component Sidebar inherits Rectangle {
         HorizontalLayout {
             spacing: 10px;
 
-            Rectangle {
+            Image {
                 width: 30px;
                 height: 30px;
-                border-radius: 7px;
-                background: Palette.accent;
-
-                Text {
-                    text: "R";
-                    font-size: 15px;
-                    font-weight: 600;
-                    color: Palette.accent-text;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                    width: 100%;
-                    height: 100%;
-                }
+                source: Palette.dark
+                    ? @image-url("../assets/refract-mark-dark.svg")
+                    : @image-url("../assets/refract-mark-light.svg");
             }
 
             VerticalLayout {
